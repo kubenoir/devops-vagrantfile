@@ -1,0 +1,62 @@
+---
+- name: Prepare remote hosts for Ansible
+  hosts: all
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Check that apt is available
+      ansible.builtin.raw: command -v apt-get
+      register: apt_check
+      failed_when: false
+      changed_when: false
+
+    - name: Stop on unsupported systems
+      ansible.builtin.fail:
+        msg: This playbook supports only Debian-based machines. Remove the 'ansible' parameter of this machine.
+      when: apt_check.rc != 0
+
+    - name: Check python is installed
+      ansible.builtin.raw: test -e /usr/bin/python3
+      register: test_python_bin_existence
+      failed_when: test_python_bin_existence.rc > 1
+      changed_when: test_python_bin_existence.rc == 1
+
+    - name: Install python
+      ansible.builtin.raw: apt -y update && apt install -y python3-minimal
+      changed_when: true
+      when:
+        - test_python_bin_existence.rc == 1
+
+- name: Update APT cache
+  hosts: all
+  become: true
+  tasks:
+    - name: APT-GET UPDATE
+      ansible.builtin.apt:
+        update_cache: true
+      changed_when: false
+
+- name: Installing Build Tools
+  hosts: server
+  tags: server
+  become: true
+  handlers:
+    - name: Restart Docker Daemon
+      ansible.builtin.service:
+        name: docker
+        state: restarted
+  roles:
+    - role: geerlingguy.docker
+  tasks:
+    - name: Ensure vagrant user is in docker group
+      ansible.builtin.user:
+        name: vagrant
+        append: true
+        groups: docker
+
+- name: Installing Build Tools
+  hosts: client
+  tags: client
+  become: true
+  roles:
+    - role: geerlingguy.nginx

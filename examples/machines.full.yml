@@ -1,0 +1,45 @@
+---
+# One VirtualBox machine that uses every parameter. Only the "architecture" key of the box is left out,
+# because the machine would be skipped on other hosts.
+- vm_name: full
+  provider: virtualbox
+  hostname: full.mycorp.org
+  box:
+    - box_name: bento/ubuntu-24.04
+      box_url: https://vagrantcloud.com/bento/ubuntu-24.04
+  network:
+    # Connects the machine to the local network, see "Bridged network" in README.md
+    - network_type: public_network
+      bridge_type: wlan0
+    - network_type: private_network
+      ip: 192.168.56.20
+  dnssec_trust_anchors: true
+  ssh:
+    - vm_username: vagrant
+      ssh_key_path: vagrant-files
+      ssh_key_name: id_rsa
+      key_type: rsa
+      bit: 4096
+  port:
+    - guest: 80
+      host: 8080
+      host_ip: 127.0.0.1
+  disk:
+    - disk_size: 10
+    - disk_size: 5
+  resource_limit:
+    - cpu: 2
+      memory: 2048
+  sync:
+    - src: shared
+      dst: /home/vagrant/shared
+  file:
+    - src: install.sh
+      dst: /home/vagrant/install.sh
+  script: install.sh
+  shell: |
+    echo "Hostname: `hostname`"
+  ansible_run_on: guest
+  ansible:
+    - group: server
+    - group: client

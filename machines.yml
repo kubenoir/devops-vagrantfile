@@ -1,0 +1,53 @@
+---
+# Virtual machine definitions, loaded by the Vagrantfile.
+# See README.md for the description of the parameters.
+- vm_name: flatcar
+  hostname: flatcar
+  box:
+    - box_name: flatcar-alpha
+      box_url: https://alpha.release.flatcar-linux.net/amd64-usr/current/flatcar_production_vagrant.box
+      architecture: amd64
+  network:
+    - network_type: private_network
+      ip: 192.168.56.10
+
+- vm_name: test-server
+  hostname: admin-mycorp-org
+  box:
+    - box_name: bento/ubuntu-24.04
+  network:
+    - network_type: private_network
+      ip: 192.168.56.11
+  ansible:
+    - group: server
+
+- vm_name: test-client
+  hostname: client.mycorp.org
+  box:
+    - box_name: bento/ubuntu-24.04
+  network:
+    - network_type: private_network
+      ip: 192.168.56.12
+  ssh:
+    - vm_username: vagrant
+      ssh_key_path: vagrant-files
+      ssh_key_name: id_rsa
+      key_type: rsa
+      bit: 4096
+  port:
+    - guest: "80"
+      host: "8888"
+  disk:
+    - disk_size: 10
+    - disk_size: 10
+  resource_limit:
+    - cpu: 1
+      memory: 1024
+  sync:
+    - src: shared
+      dst: /home/vagrant/shared
+  script: install.sh
+  shell: |
+    echo "Hostname: `hostname`"
+  ansible:
+    - group: client

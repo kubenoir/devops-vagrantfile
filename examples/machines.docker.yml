@@ -1,0 +1,35 @@
+---
+# Two containers. The first one runs a ready-made image without SSH, so nothing can be
+# installed in it by Vagrant. The second one is built with an SSH server and is provisioned.
+- vm_name: web
+  provider: docker
+  docker:
+    - image: nginx:stable
+      env:
+        TZ: Europe/Budapest
+  port:
+    - guest: 80
+      host: 8081
+
+- vm_name: container
+  provider: docker
+  docker:
+    - build_dir: docker/ubuntu-ssh
+      has_ssh: true
+  network:
+    # Use a subnet that VirtualBox does not use
+    - network_type: private_network
+      ip: 172.30.56.10
+  port:
+    - guest: 80
+      host: 8082
+  resource_limit:
+    - cpu: 1
+      memory: 1024
+  sync:
+    - src: shared
+      dst: /home/vagrant/shared
+  shell: |
+    echo "Hostname: `hostname`"
+  ansible:
+    - group: client

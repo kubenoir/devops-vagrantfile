@@ -1,0 +1,5 @@
+---
+# The smallest valid configuration: only the required parameters.
+- vm_name: minimal
+  box:
+    - box_name: bento/ubuntu-24.04

@@ -1,0 +1,6 @@
+---
+# Third-party content
+exclude_paths:
+  - collections/ansible_collections/
+  - roles/geerlingguy.docker/
+  - roles/geerlingguy.nginx/

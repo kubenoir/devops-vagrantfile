@@ -1,0 +1,18 @@
+---
+# One Hyper-V machine, only for Windows hosts.
+- vm_name: hyperv
+  provider: hyperv
+  box:
+    - box_name: generic/ubuntu2204
+      architecture: amd64
+  network:
+    # Name of the virtual switch in Hyper-V
+    - network_type: public_network
+      bridge_type: Default Switch
+  disk:
+    - disk_size: 10
+  resource_limit:
+    - cpu: 2
+      memory: 2048
+  ansible:
+    - group: client

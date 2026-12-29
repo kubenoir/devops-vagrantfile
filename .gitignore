@@ -1,0 +1,19 @@
+.tox
+.venv
+.vscode
+.vagrant
+.DS_Store
+*.log
+*.xml
+*/*.vdi
+__pycache__
+molecule/*/tests/__pycache__
+vagrant-files
+shared
+machines.local.yml
+collections/*
+roles/*
+
+# Excludes
+!molecule/*/files/*.xml
+!roles/requirements.yml

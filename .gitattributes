@@ -1,0 +1,2 @@
+# The scripts and the Ansible files are used in Linux guests, so keep LF also on Windows
+* text=auto eol=lf
